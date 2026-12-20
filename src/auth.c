@@ -79,7 +79,7 @@ int auth_validate_password_strength(const char *password) {
     
     // Minimum 8 caractères
     if (len < MIN_PASSWORD_LENGTH) {
-        fprintf(stderr, "❌ Password must be at least %d characters\n", MIN_PASSWORD_LENGTH);
+        fprintf(stderr, "[ERROR] Password must be at least %d characters\n", MIN_PASSWORD_LENGTH);
         return 0;
     }
     
@@ -98,19 +98,19 @@ int auth_validate_password_strength(const char *password) {
     
     // Affichage des erreurs spécifiques
     if (!has_upper) {
-        fprintf(stderr, "❌ Password must contain at least one uppercase letter (A-Z)\n");
+        fprintf(stderr, "[ERROR] Password must contain at least one uppercase letter (A-Z)\n");
         return 0;
     }
     if (!has_lower) {
-        fprintf(stderr, "❌ Password must contain at least one lowercase letter (a-z)\n");
+        fprintf(stderr, "[ERROR] Password must contain at least one lowercase letter (a-z)\n");
         return 0;
     }
     if (!has_digit) {
-        fprintf(stderr, "❌ Password must contain at least one digit (0-9)\n");
+        fprintf(stderr, "[ERROR] Password must contain at least one digit (0-9)\n");
         return 0;
     }
     if (!has_special) {
-        fprintf(stderr, "❌ Password must contain at least one special character (!@#$%%^&*...)\n");
+        fprintf(stderr, "[ERROR] Password must contain at least one special character (!@#$%%^&*...)\n");
         return 0;
     }
     

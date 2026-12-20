@@ -36,13 +36,13 @@ all: $(TARGET)
 
 
 $(TARGET): $(OBJECTS)
-	@echo "🔗 Linking $(TARGET)..."
+	@echo "Linking $(TARGET)..."
 	$(CC) $(OBJECTS) -o $(TARGET) $(LDFLAGS)
-	@echo "✅ Build successful!"
+	@echo "Build successful!"
 	@echo "   Run with: ./password_manager"
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c $(HEADERS) | $(OBJ_DIR)
-	@echo "🔨 Compiling $<..."
+	@echo "Compiling $<..."
 	$(CC) $(CFLAGS) -c $< -o $@
 
 
@@ -52,13 +52,13 @@ $(OBJ_DIR):
 # TESTS
 
 $(TEST_UNIT_TARGET): $(TEST_UNIT_SRC) $(TEST_OBJECTS)
-	@echo "🔨 Compiling Unit Tests (with coverage)..."
+	@echo "Compiling Unit Tests (with coverage)..."
 	$(CC) $(CFLAGS) -I. $(TEST_UNIT_SRC) \
 		crypto.c auth.c database.c -o $(TEST_UNIT_TARGET) $(LDFLAGS)
 
 
 $(TEST_INT_TARGET): $(TEST_INT_SRC) $(TEST_OBJECTS)
-	@echo "🔨 Compiling Integration Tests (with coverage)..."
+	@echo "Compiling Integration Tests (with coverage)..."
 	$(CC) $(CFLAGS) -I. $(TEST_INT_SRC) \
 		crypto.c auth.c database.c -o $(TEST_INT_TARGET) $(LDFLAGS)
 
@@ -66,13 +66,13 @@ $(TEST_INT_TARGET): $(TEST_INT_SRC) $(TEST_OBJECTS)
 test: $(TEST_UNIT_TARGET) $(TEST_INT_TARGET)
 	@echo ""
 	@echo "RUNNING UNIT TESTS AND INTEGRATION TESTS"
-	@./$(TEST_UNIT_TARGET) 2>/dev/null || (echo "❌ Unit Tests Failed" && exit 1)
-	@echo "✅ Unit Tests Passed"
+	@./$(TEST_UNIT_TARGET) 2>/dev/null || (echo "Unit Tests Failed" && exit 1)
+	@echo "Unit Tests Passed"
 	@echo ""
 	@./$(TEST_INT_TARGET) 2>/dev/null
-	@echo "✅ Integration Tests Passed" || (echo "❌ Integration Tests Failed" && exit 1)
+	@echo "Integration Tests Passed" || (echo "Integration Tests Failed" && exit 1)
 	@echo ""
-	@echo "🎉 ALL TESTS PASSED!"
+	@echo "ALL TESTS PASSED!"
 
 
 test_unit: $(TEST_UNIT_TARGET)
@@ -86,22 +86,22 @@ test_int: $(TEST_INT_TARGET)
 
 
 clean:
-	@echo "🧹 Cleaning build files..."
+	@echo "Cleaning build files..."
 	rm -rf $(OBJ_DIR)
 	rm -f $(TARGET)
 	rm -f $(TEST_UNIT_TARGET) $(TEST_INT_TARGET)
 	rm -f password_manager.db test_suite.db test_integration.db *.gcda *.gcno *.gcov
-	@echo "✨ Clean complete!"
+	@echo "Clean complete!"
 
 
 run: $(TARGET)
-	@echo "🚀 Running password manager..."
+	@echo "Running password manager..."
 	@echo ""
 	./$(TARGET)
 
 # Aide
 help:
-	@echo "📖 Password Manager - Makefile Help"
+	@echo "Password Manager - Makefile Help"
 	@echo ""
 	@echo "Available targets:"
 	@echo "  make              - Compile le projet"

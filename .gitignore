@@ -1,0 +1,8 @@
+src/obj/
+src/password_manager
+src/test_unitaire
+src/test_integration
+*.db
+*.gcda
+*.gcno
+*.gcov

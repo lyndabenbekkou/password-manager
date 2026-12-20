@@ -11,7 +11,7 @@
 #include "../config.h"
 
 #define TEST_DB_FILE "test_suite.db"
-#define CHECK_MARK "✓"
+#define CHECK_MARK "[OK]"
 
 // Initialise l'environnement de test (DB temporaire + modules)
 void setup_env() {
@@ -67,17 +67,17 @@ void test_module_validation() {
     assert(auth_validate_password_strength("password") == 0);           // Pas de maj, chiffre, spécial
     assert(auth_validate_password_strength("Password") == 0);           // Pas de chiffre, spécial
     assert(auth_validate_password_strength("Password1") == 0);          // Pas de spécial
-    assert(auth_validate_password_strength("jeremy_pass123") == 0);     // Pas de maj, spécial
+    assert(auth_validate_password_strength("userd_pass123") == 0);     // Pas de maj, spécial
     
     // Mots de passe FORTS (doivent réussir)
     assert(auth_validate_password_strength("Password1!") == 1);         // OK : Maj + Min + Chiffre + Spécial
-    assert(auth_validate_password_strength("Jeremy123!") == 1);         // OK
+    assert(auth_validate_password_strength("UserD123!") == 1);         // OK
     assert(auth_validate_password_strength("ValidPass123@") == 1);      // OK
     
     // Validation username (inchangée)
     assert(auth_validate_username("ab") == 0);                          // Trop court
     assert(auth_validate_username("user/name") == 0);                   // Caractères invalides
-    assert(auth_validate_username("jeremy_valid") == 1);                // OK
+    assert(auth_validate_username("userd_valid") == 1);                // OK
     
     printf("%s\n", CHECK_MARK);
 }
@@ -86,14 +86,14 @@ void test_module_validation() {
 void test_module_database() {
     printf("[DB] Opérations CRUD... ");
     
-    int user_id = db_create_user("FlaviaDB", "dummy_hash", "dummy_salt");
+    int user_id = db_create_user("UserBDB", "dummy_hash", "dummy_salt");
     assert(user_id > 0);
     
     PasswordEntry entry = {0};
     entry.user_id = user_id;
-    strcpy(entry.service_name, "FlaviaService");
+    strcpy(entry.service_name, "UserBService");
     strcpy(entry.service_iv, "00112233445566778899aabbccddeeff");
-    strcpy(entry.username, "FlaviaUser");
+    strcpy(entry.username, "UserBUser");
     strcpy(entry.username_iv, "ffeeddccbbaa99887766554433221100");
     strcpy(entry.encrypted_password, "EncData");
     strcpy(entry.iv, "IVData");
@@ -103,14 +103,14 @@ void test_module_database() {
     
     PasswordEntry retrieved;
     assert(db_get_password_entry(entry_id, user_id, &retrieved) == SUCCESS);
-    assert(strcmp(retrieved.service_name, "FlaviaService") == 0);
+    assert(strcmp(retrieved.service_name, "UserBService") == 0);
     
-    strcpy(retrieved.username, "FlaviaUser_Updated");
+    strcpy(retrieved.username, "UserBUser_Updated");
     assert(db_update_password(&retrieved) == SUCCESS);
     
     PasswordEntry check;
     db_get_password_entry(entry_id, user_id, &check);
-    assert(strcmp(check.username, "FlaviaUser_Updated") == 0);
+    assert(strcmp(check.username, "UserBUser_Updated") == 0);
     
     assert(db_delete_password(entry_id, user_id) == SUCCESS);
     assert(db_get_password_entry(entry_id, user_id, &check) != SUCCESS);
@@ -136,17 +136,17 @@ void test_auth_register() {
 void test_auth_login() {
     printf("[AUTH] Connexion et session... ");
     
-    auth_register("Melissa", "MelissaPassword123!");
+    auth_register("UserC", "UserCPassword123!");
     
     Session session = {0};
     
-    assert(auth_login("Melissa", "MelissaPassword123!", &session) == SUCCESS);
+    assert(auth_login("UserC", "UserCPassword123!", &session) == SUCCESS);
     assert(session.is_authenticated == 1);
     assert(session.user_id > 0);
-    assert(strcmp(session.username, "Melissa") == 0);
+    assert(strcmp(session.username, "UserC") == 0);
     
     Session bad_session = {0};
-    assert(auth_login("Melissa", "MauvaisMotDePasse", &bad_session) == ERROR_AUTH_FAILED);
+    assert(auth_login("UserC", "MauvaisMotDePasse", &bad_session) == ERROR_AUTH_FAILED);
     assert(bad_session.is_authenticated == 0);
     
     Session no_user_session = {0};
@@ -164,9 +164,9 @@ void test_auth_login() {
 void test_auth_session_validity() {
     printf("[AUTH] Validité des sessions... ");
     
-    auth_register("InesSession", "InesPass123!");
+    auth_register("UserASession", "UserAPass123!");
     Session session = {0};
-    auth_login("InesSession", "InesPass123!", &session);
+    auth_login("UserASession", "UserAPass123!", &session);
     
     assert(auth_is_session_valid(&session) == 1);
     
@@ -185,9 +185,9 @@ void test_auth_session_validity() {
 void test_secure_zero() {
     printf("[CRYPTO] Effacement sécurisé... ");
     
-    auth_register("JeremyZero", "JeremyTestPass123!");
+    auth_register("UserDZero", "UserDTestPass123!");
     Session session = {0};
-    auth_login("JeremyZero", "JeremyTestPass123!", &session);
+    auth_login("UserDZero", "UserDTestPass123!", &session);
     
     int has_data = 0;
     for (int i = 0; i < AES_KEY_SIZE; i++) {
@@ -213,7 +213,7 @@ void test_db_edge_cases() {
     
     PasswordEntry *entries = NULL;
     int count = 0;
-    int user_id = db_create_user("FlaviaEmpty", "hash", "salt");
+    int user_id = db_create_user("UserBEmpty", "hash", "salt");
     assert(db_get_user_passwords(user_id, &entries, &count) == SUCCESS);
     assert(count == 0);
     assert(entries == NULL);

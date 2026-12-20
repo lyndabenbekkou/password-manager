@@ -100,9 +100,9 @@ static int read_password(char *buffer, size_t size) {
 // Affiche le menu principal pour un utilisateur non connecté
 static void display_main_menu(void) {
     printf("\n");
-    printf("╔════════════════════════════════════════╗\n");
-    printf("║    PASSWORD MANAGER - MAIN MENU        ║\n");
-    printf("╚════════════════════════════════════════╝\n");
+    printf("+========================================+\n");
+    printf("|    PASSWORD MANAGER - MAIN MENU        |\n");
+    printf("+========================================+\n");
     printf("\n");
     printf("  1. Register new account\n");
     printf("  2. Login\n");
@@ -114,9 +114,9 @@ static void display_main_menu(void) {
 // Affiche le menu utilisateur pour un utilisateur connecté
 static void display_user_menu(const Session *session) {
     printf("\n");
-    printf("╔════════════════════════════════════════╗\n");
-    printf("║    LOGGED IN AS: %-21s ║\n", session->username);
-    printf("╚════════════════════════════════════════╝\n");
+    printf("+========================================+\n");
+    printf("|    LOGGED IN AS: %-21s |\n", session->username);
+    printf("+========================================+\n");
     printf("\n");
     printf("  1. Add new password\n");
     printf("  2. List all passwords\n");
@@ -151,7 +151,7 @@ static int handle_register(void) {
     memset(password, 0, sizeof(password));
     
     if (result == SUCCESS) {
-        printf("\n✅ %s\n", MSG_SUCCESS_REGISTER);
+        printf("\n[OK] %s\n", MSG_SUCCESS_REGISTER);
         return SUCCESS;
     } else {
         return result;
@@ -181,10 +181,10 @@ static int handle_login(Session *session) {
     memset(password, 0, sizeof(password));
     
     if (result == SUCCESS) {
-        printf("\n✅ %s\n", MSG_SUCCESS_LOGIN);
+        printf("\n[OK] %s\n", MSG_SUCCESS_LOGIN);
         return SUCCESS;
     } else {
-        fprintf(stderr, "\n❌ %s\n", MSG_ERROR_AUTH_FAILED);
+        fprintf(stderr, "\n[ERROR] %s\n", MSG_ERROR_AUTH_FAILED);
         return result;
     }
 }
@@ -278,10 +278,10 @@ static void handle_add_password(Session *session) {
     int entry_id = db_store_password(&entry);
     
     if (entry_id > 0) {
-        printf("\n✅ %s\n", MSG_SUCCESS_PASSWORD_ADDED);
+        printf("\n[OK] %s\n", MSG_SUCCESS_PASSWORD_ADDED);
         printf("Password stored with ID: %d\n", entry_id);
     } else {
-        fprintf(stderr, "\n❌ %s\n", MSG_ERROR_DB);
+        fprintf(stderr, "\n[ERROR] %s\n", MSG_ERROR_DB);
     }
 }
 
@@ -306,9 +306,9 @@ static void handle_list_passwords(Session *session) {
     }
     
     printf("You have %d password(s) stored:\n\n", count);
-    printf("╔════╦═══════════════════════╦═══════════════════════╦═══════════════╗\n");
-    printf("║ ID ║ Service               ║ Username              ║ Created       ║\n");
-    printf("╠════╬═══════════════════════╬═══════════════════════╬═══════════════╣\n");
+    printf("+====+=======================+=======================+===============+\n");
+    printf("| ID | Service               | Username              | Created       |\n");
+    printf("+====+=======================+=======================+===============+\n");
     
     for (int i = 0; i < count; i++) {
         // Déchiffre service_name
@@ -335,14 +335,14 @@ static void handle_list_passwords(Session *session) {
         struct tm *tm_info = localtime(&entries[i].created_at);
         strftime(date_str, sizeof(date_str), "%Y-%m-%d %H:%M", tm_info);
         
-        printf("║ %-2d ║ %-21s ║ %-21s ║ %-13s ║\n",
+        printf("| %-2d | %-21s | %-21s | %-13s |\n",
                entries[i].entry_id,
                decrypted_service,
                decrypted_username,
                date_str);
     }
     
-    printf("╚════╩═══════════════════════╩═══════════════════════╩═══════════════╝\n");
+    printf("+====+=======================+=======================+===============+\n");
     
     free(entries);
 }
@@ -396,19 +396,19 @@ static void handle_get_password(Session *session) {
         return;
     }
     
-    printf("\n┌───────────────────────────────────────┐\n");
-    printf("│ PASSWORD DETAILS                      │\n");
-    printf("├───────────────────────────────────────┤\n");
-    printf("│ Service:  %-27s │\n", decrypted_service);
-    printf("│ Username: %-27s │\n", decrypted_username);
-    printf("│ Password: %-27s │\n", decrypted_password);
-    printf("└───────────────────────────────────────┘\n");
+    printf("\n+---------------------------------------+\n");
+    printf("| PASSWORD DETAILS                      |\n");
+    printf("+---------------------------------------+\n");
+    printf("| Service:  %-27s |\n", decrypted_service);
+    printf("| Username: %-27s |\n", decrypted_username);
+    printf("| Password: %-27s |\n", decrypted_password);
+    printf("+---------------------------------------+\n");
     
     memset(decrypted_password, 0, sizeof(decrypted_password));
     memset(decrypted_service, 0, sizeof(decrypted_service));
     memset(decrypted_username, 0, sizeof(decrypted_username));
     
-    printf("\n⚠️  Remember to clear your screen after copying the password!\n");
+    printf("\n[!] Remember to clear your screen after copying the password!\n");
 }
 
 // Supprime une entrée de mot de passe après confirmation de l'utilisateur
@@ -451,7 +451,7 @@ static void handle_delete_password(Session *session) {
     printf("  Service:  %s\n", decrypted_service);
     printf("  Username: %s\n", decrypted_username);
     
-    printf("\n⚠️  This action cannot be undone!\n");
+    printf("\n[!] This action cannot be undone!\n");
     printf("Are you sure? (yes/no): ");
     char confirmation[10];
     if (!read_line(confirmation, sizeof(confirmation))) {
@@ -468,9 +468,9 @@ static void handle_delete_password(Session *session) {
     result = db_delete_password(entry_id, session->user_id);
     
     if (result == SUCCESS) {
-        printf("\n✅ %s\n", MSG_SUCCESS_PASSWORD_DELETED);
+        printf("\n[OK] %s\n", MSG_SUCCESS_PASSWORD_DELETED);
     } else {
-        fprintf(stderr, "\n❌ Failed to delete password\n");
+        fprintf(stderr, "\n[ERROR] Failed to delete password\n");
     }
 }
 
@@ -482,8 +482,8 @@ static void handle_change_master_password(Session *session) {
     
     printf("\n=== CHANGE MASTER PASSWORD ===\n\n");
     
-    printf("⚠️  This will re-encrypt ALL your stored passwords!\n");
-    printf("⚠️  Make sure you remember your new password.\n\n");
+    printf("[!] This will re-encrypt ALL your stored passwords!\n");
+    printf("[!] Make sure you remember your new password.\n\n");
     
     // Saisie de l'ancien mot de passe
     if (!read_password(old_password, sizeof(old_password))) {
@@ -510,7 +510,7 @@ static void handle_change_master_password(Session *session) {
     
     // Vérification que les deux nouveaux mots de passe correspondent
     if (strcmp(new_password, confirm_password) != 0) {
-        fprintf(stderr, "\n❌ Error: New passwords do not match\n");
+        fprintf(stderr, "\n[ERROR] Error: New passwords do not match\n");
         memset(old_password, 0, sizeof(old_password));
         memset(new_password, 0, sizeof(new_password));
         memset(confirm_password, 0, sizeof(confirm_password));
@@ -519,14 +519,14 @@ static void handle_change_master_password(Session *session) {
     
     // Vérification que le nouveau est différent de l'ancien
     if (strcmp(old_password, new_password) == 0) {
-        fprintf(stderr, "\n❌ Error: New password must be different from old password\n");
+        fprintf(stderr, "\n[ERROR] Error: New password must be different from old password\n");
         memset(old_password, 0, sizeof(old_password));
         memset(new_password, 0, sizeof(new_password));
         memset(confirm_password, 0, sizeof(confirm_password));
         return;
     }
     
-    printf("\n🔄 Changing master password...\n");
+    printf("\nChanging master password...\n");
     printf("   This may take a few seconds...\n\n");
     
     // Appel de la fonction de changement
@@ -538,11 +538,11 @@ static void handle_change_master_password(Session *session) {
     memset(confirm_password, 0, sizeof(confirm_password));
     
     if (result == SUCCESS) {
-        printf("✅ Master password changed successfully!\n");
+        printf("[OK] Master password changed successfully!\n");
         printf("   All your passwords have been re-encrypted.\n");
         printf("   Use your new password for next login.\n");
     } else {
-        fprintf(stderr, "❌ Failed to change master password\n");
+        fprintf(stderr, "[ERROR] Failed to change master password\n");
         
         // Messages d'erreur spécifiques
         switch (result) {
@@ -593,7 +593,7 @@ static int main_menu_loop(Session *session) {
                 break;
                 
             default:
-                printf("\n❌ Invalid option. Please choose 1-3.\n");
+                printf("\n[ERROR] Invalid option. Please choose 1-3.\n");
                 break;
         }
     }
@@ -607,7 +607,7 @@ static int user_menu_loop(Session *session) {
     
     while (running) {
         if (!auth_is_session_valid(session)) {
-            printf("\n⚠️  Session expired. Please login again.\n");
+            printf("\n[!] Session expired. Please login again.\n");
             auth_logout(session);
             return SUCCESS;
         }
@@ -647,7 +647,7 @@ static int user_menu_loop(Session *session) {
                 break;
                 
             default:
-                printf("\n❌ Invalid option. Please choose 1-6.\n");
+                printf("\n[ERROR] Invalid option. Please choose 1-6.\n");
                 break;
         }
     }
@@ -664,30 +664,30 @@ int main(void) {
     printf("\nVersion: Beta (Work in Progress)\n");
     printf("Database integration: DONE\n");
     
-    printf("\n🔧 Initializing modules...\n");
+    printf("\nInitializing modules...\n");
     
     if (crypto_init() != SUCCESS) {
-        fprintf(stderr, "❌ Failed to initialize crypto module\n");
+        fprintf(stderr, "[ERROR] Failed to initialize crypto module\n");
         return EXIT_FAILURE;
     }
-    printf("   ✅ Crypto module initialized\n");
+    printf("   [OK] Crypto module initialized\n");
     
     if (db_init(DEFAULT_DB_PATH) != SUCCESS) {
-        fprintf(stderr, "❌ Failed to initialize database\n");
+        fprintf(stderr, "[ERROR] Failed to initialize database\n");
         crypto_cleanup();
         return EXIT_FAILURE;
     }
-    printf("   ✅ Database initialized\n");
+    printf("   [OK] Database initialized\n");
     
     if (auth_init() != SUCCESS) {
-        fprintf(stderr, "❌ Failed to initialize auth module\n");
+        fprintf(stderr, "[ERROR] Failed to initialize auth module\n");
         db_close();
         crypto_cleanup();
         return EXIT_FAILURE;
     }
-    printf("   ✅ Auth module initialized\n");
+    printf("   [OK] Auth module initialized\n");
     
-    printf("\n✅ All modules initialized successfully!\n");
+    printf("\n[OK] All modules initialized successfully!\n");
     
     int keep_running = 1;
     while (keep_running) {
@@ -700,7 +700,7 @@ int main(void) {
         result = user_menu_loop(&current_session);
     }
     
-    printf("\n🧹 Cleaning up...\n");
+    printf("\nCleaning up...\n");
     auth_cleanup();
     db_close();
     crypto_cleanup();

@@ -9,7 +9,7 @@
 #include "../crypto.h" 
 
 #define TEST_DB "test_integration.db"
-#define CHECK_MARK "✓"
+#define CHECK_MARK "[OK]"
 
 // Test le cycle complet : inscription, connexion, stockage et récupération de mot de passe
 void test_scenario_complet() {
@@ -18,13 +18,13 @@ void test_scenario_complet() {
     int res;
     Session session = {0};
     
-    printf("  Inscription Inès... ");
-    res = auth_register("Ines", "MotDePasseInes2024!");
+    printf("  Inscription UserA... ");
+    res = auth_register("UserA", "MotDePasseUserA2024!");
     assert(res == SUCCESS);
     printf("%s\n", CHECK_MARK);
     
     printf("  Connexion... ");
-    res = auth_login("Ines", "MotDePasseInes2024!", &session);
+    res = auth_login("UserA", "MotDePasseUserA2024!", &session);
     assert(res == SUCCESS);
     assert(session.is_authenticated == 1);
     assert(session.user_id > 0);
@@ -38,11 +38,11 @@ void test_scenario_complet() {
     
     // Chiffre le username
     char encrypted_username[MAX_ENCRYPTED_LENGTH], username_iv[33];
-    crypto_encrypt_metadata("flavia.insta", session.master_key, encrypted_username, username_iv);
+    crypto_encrypt_metadata("userb.insta", session.master_key, encrypted_username, username_iv);
     
     // Chiffre le password
     char encrypted_password[MAX_ENCRYPTED_LENGTH], password_iv[33];
-    crypto_encrypt_password("FlaviaPassword123", session.master_key, encrypted_password, password_iv);
+    crypto_encrypt_password("UserBPassword123", session.master_key, encrypted_password, password_iv);
     
     PasswordEntry entry;
     entry.user_id = session.user_id;
@@ -64,7 +64,7 @@ void test_scenario_complet() {
     
     char plaintext[MAX_PASSWORD_LENGTH];
     crypto_decrypt_password(retrieved.encrypted_password, session.master_key, retrieved.iv, plaintext);
-    assert(strcmp(plaintext, "FlaviaPassword123") == 0);
+    assert(strcmp(plaintext, "UserBPassword123") == 0);
     printf("%s\n", CHECK_MARK);
     
     auth_logout(&session);
@@ -77,8 +77,8 @@ void test_scenario_crud_complet() {
     
     Session session = {0};
     
-    auth_register("Melissa", "MelissaSecure123!");
-    auth_login("Melissa", "MelissaSecure123!", &session);
+    auth_register("UserC", "UserCSecure123!");
+    auth_login("UserC", "UserCSecure123!", &session);
     
     printf("  Création de 3 entrées... ");
     
@@ -88,8 +88,8 @@ void test_scenario_crud_complet() {
     char encrypted_password1[MAX_ENCRYPTED_LENGTH], password_iv1[33];
     
     crypto_encrypt_metadata("Gmail", session.master_key, encrypted_service1, service_iv1);
-    crypto_encrypt_metadata("ines@gmail.com", session.master_key, encrypted_username1, username_iv1);
-    crypto_encrypt_password("InesGmail456", session.master_key, encrypted_password1, password_iv1);
+    crypto_encrypt_metadata("usera@example.com", session.master_key, encrypted_username1, username_iv1);
+    crypto_encrypt_password("UserAGmail456", session.master_key, encrypted_password1, password_iv1);
     
     PasswordEntry entry1 = {0};
     entry1.user_id = session.user_id;
@@ -106,8 +106,8 @@ void test_scenario_crud_complet() {
     char encrypted_password2[MAX_ENCRYPTED_LENGTH], password_iv2[33];
     
     crypto_encrypt_metadata("GitHub", session.master_key, encrypted_service2, service_iv2);
-    crypto_encrypt_metadata("jeremy_dev", session.master_key, encrypted_username2, username_iv2);
-    crypto_encrypt_password("JeremyGitHub789", session.master_key, encrypted_password2, password_iv2);
+    crypto_encrypt_metadata("userd_dev", session.master_key, encrypted_username2, username_iv2);
+    crypto_encrypt_password("UserDGitHub789", session.master_key, encrypted_password2, password_iv2);
     
     PasswordEntry entry2 = {0};
     entry2.user_id = session.user_id;
@@ -171,8 +171,8 @@ void test_scenario_crud_complet() {
     char new_encrypted_username[MAX_ENCRYPTED_LENGTH], new_username_iv[33];
     char new_encrypted_password[MAX_ENCRYPTED_LENGTH], new_password_iv[33];
     
-    crypto_encrypt_metadata("flavia_coder", session.master_key, new_encrypted_username, new_username_iv);
-    crypto_encrypt_password("FlaviaNewToken999", session.master_key, new_encrypted_password, new_password_iv);
+    crypto_encrypt_metadata("userb_coder", session.master_key, new_encrypted_username, new_username_iv);
+    crypto_encrypt_password("UserBNewToken999", session.master_key, new_encrypted_password, new_password_iv);
     
     strcpy(to_update.username, new_encrypted_username);
     strcpy(to_update.username_iv, new_username_iv);
@@ -191,8 +191,8 @@ void test_scenario_crud_complet() {
                            decrypted_username, sizeof(decrypted_username));
     crypto_decrypt_password(updated.encrypted_password, session.master_key, updated.iv, decrypted_password);
     
-    assert(strcmp(decrypted_username, "flavia_coder") == 0);
-    assert(strcmp(decrypted_password, "FlaviaNewToken999") == 0);
+    assert(strcmp(decrypted_username, "userb_coder") == 0);
+    assert(strcmp(decrypted_password, "UserBNewToken999") == 0);
     printf("%s\n", CHECK_MARK);
     
     printf("  Suppression d'une entrée... ");
@@ -219,69 +219,69 @@ void test_scenario_isolation_users() {
     auth_register("Alice", "AlicePassword2024!");
     auth_register("Bob", "BobSecure456!");
     
-    Session ines_session = {0};
-    Session melissa_session = {0};
+    Session usera_session = {0};
+    Session userc_session = {0};
     
-    auth_login("Alice", "AlicePassword2024!", &ines_session);
-    auth_login("Bob", "BobSecure456!", &melissa_session);
+    auth_login("Alice", "AlicePassword2024!", &usera_session);
+    auth_login("Bob", "BobSecure456!", &userc_session);
     
-    printf("  Inès crée un secret... ");
+    printf("  UserA crée un secret... ");
     
     char encrypted_service[MAX_ENCRYPTED_LENGTH], service_iv[33];
     char encrypted_username[MAX_ENCRYPTED_LENGTH], username_iv[33];
     char encrypted_password[MAX_ENCRYPTED_LENGTH], password_iv[33];
     
-    crypto_encrypt_metadata("InesService", ines_session.master_key, encrypted_service, service_iv);
-    crypto_encrypt_metadata("ines_user", ines_session.master_key, encrypted_username, username_iv);
-    crypto_encrypt_password("SecretInes2024", ines_session.master_key, encrypted_password, password_iv);
+    crypto_encrypt_metadata("UserAService", usera_session.master_key, encrypted_service, service_iv);
+    crypto_encrypt_metadata("usera_user", usera_session.master_key, encrypted_username, username_iv);
+    crypto_encrypt_password("SecretUserA2024", usera_session.master_key, encrypted_password, password_iv);
     
-    PasswordEntry ines_entry = {0};
-    ines_entry.user_id = ines_session.user_id;
-    strcpy(ines_entry.service_name, encrypted_service);
-    strcpy(ines_entry.service_iv, service_iv);
-    strcpy(ines_entry.username, encrypted_username);
-    strcpy(ines_entry.username_iv, username_iv);
-    strcpy(ines_entry.encrypted_password, encrypted_password);
-    strcpy(ines_entry.iv, password_iv);
+    PasswordEntry usera_entry = {0};
+    usera_entry.user_id = usera_session.user_id;
+    strcpy(usera_entry.service_name, encrypted_service);
+    strcpy(usera_entry.service_iv, service_iv);
+    strcpy(usera_entry.username, encrypted_username);
+    strcpy(usera_entry.username_iv, username_iv);
+    strcpy(usera_entry.encrypted_password, encrypted_password);
+    strcpy(usera_entry.iv, password_iv);
     
-    int ines_id = db_store_password(&ines_entry);
-    assert(ines_id > 0);
+    int usera_id = db_store_password(&usera_entry);
+    assert(usera_id > 0);
     printf("%s\n", CHECK_MARK);
     
-    printf("  Melissa tente d'accéder aux données d'Inès... ");
+    printf("  UserC tente d'accéder aux données d'UserA... ");
     PasswordEntry stolen;
-    int result = db_get_password_entry(ines_id, melissa_session.user_id, &stolen);
+    int result = db_get_password_entry(usera_id, userc_session.user_id, &stolen);
     assert(result != SUCCESS); 
     printf("Bloqué %s\n", CHECK_MARK);
     
-    printf("  Melissa tente de supprimer les données d'Inès... ");
-    result = db_delete_password(ines_id, melissa_session.user_id);
+    printf("  UserC tente de supprimer les données d'UserA... ");
+    result = db_delete_password(usera_id, userc_session.user_id);
     assert(result != SUCCESS); 
     printf("Bloqué %s\n", CHECK_MARK);
     
-    printf("  Inès accède à ses propres données... ");
-    PasswordEntry ines_retrieved;
-    assert(db_get_password_entry(ines_id, ines_session.user_id, &ines_retrieved) == SUCCESS);
+    printf("  UserA accède à ses propres données... ");
+    PasswordEntry usera_retrieved;
+    assert(db_get_password_entry(usera_id, usera_session.user_id, &usera_retrieved) == SUCCESS);
     
     char decrypted[MAX_PASSWORD_LENGTH];
-    crypto_decrypt_password(ines_retrieved.encrypted_password, 
-                          ines_session.master_key, 
-                          ines_retrieved.iv, 
+    crypto_decrypt_password(usera_retrieved.encrypted_password, 
+                          usera_session.master_key, 
+                          usera_retrieved.iv, 
                           decrypted);
-    assert(strcmp(decrypted, "SecretInes2024") == 0);
+    assert(strcmp(decrypted, "SecretUserA2024") == 0);
     printf("%s\n", CHECK_MARK);
     
-    printf("  Melissa tente de déchiffrer avec sa clé... ");
-    char melissa_attempt[MAX_PASSWORD_LENGTH];
-    result = crypto_decrypt_password(ines_retrieved.encrypted_password,
-                                    melissa_session.master_key,
-                                    ines_retrieved.iv,
-                                    melissa_attempt);
+    printf("  UserC tente de déchiffrer avec sa clé... ");
+    char userc_attempt[MAX_PASSWORD_LENGTH];
+    result = crypto_decrypt_password(usera_retrieved.encrypted_password,
+                                    userc_session.master_key,
+                                    usera_retrieved.iv,
+                                    userc_attempt);
     assert(result == ERROR_CRYPTO); 
     printf("Échec attendu %s\n", CHECK_MARK);
     
-    auth_logout(&ines_session);
-    auth_logout(&melissa_session);
+    auth_logout(&usera_session);
+    auth_logout(&userc_session);
     printf("\n");
 }
 
@@ -289,11 +289,11 @@ void test_scenario_isolation_users() {
 void test_scenario_auth_errors() {
     printf("Gestion des erreurs d'authentification:\n");
     
-    auth_register("Jeremy", "JeremySecure123!");
+    auth_register("UserD", "UserDSecure123!");
     
     printf("  Tentative avec mauvais mot de passe... ");
     Session bad_pass_session = {0};
-    int res = auth_login("Jeremy", "MauvaisMotDePasse", &bad_pass_session);
+    int res = auth_login("UserD", "MauvaisMotDePasse", &bad_pass_session);
     assert(res == ERROR_AUTH_FAILED);
     assert(bad_pass_session.is_authenticated == 0);
     printf("Rejeté %s\n", CHECK_MARK);
@@ -305,13 +305,13 @@ void test_scenario_auth_errors() {
     printf("Rejeté %s\n", CHECK_MARK);
     
     printf("  Tentative de double inscription... ");
-    res = auth_register("Jeremy", "AutrePassword456!");
+    res = auth_register("UserD", "AutrePassword456!");
     assert(res == ERROR_USER_EXISTS);
     printf("Bloqué %s\n", CHECK_MARK);
     
     printf("  Authentification valide et session active... ");
     Session valid_session = {0};
-    res = auth_login("Jeremy", "JeremySecure123!", &valid_session);
+    res = auth_login("UserD", "UserDSecure123!", &valid_session);
     assert(res == SUCCESS);
     assert(auth_is_session_valid(&valid_session) == 1);
     printf("%s\n", CHECK_MARK);

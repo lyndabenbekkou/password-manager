@@ -11,7 +11,7 @@ int crypto_derive_key(const char *password, const char *salt, uint8_t *key);
 int crypto_encrypt_password(const char *plaintext, const uint8_t *key, char *ciphertext, char *iv);
 int crypto_decrypt_password(const char *ciphertext, const uint8_t *key, const char *iv, char *plaintext);
 
-// ← AJOUTEZ CES DEUX LIGNES
+// Chiffrement des métadonnées (nom du service, identifiant)
 int crypto_encrypt_metadata(const char *plaintext, const uint8_t *key, char *ciphertext, char *iv);
 int crypto_decrypt_metadata(const char *ciphertext, const uint8_t *key, const char *iv, char *plaintext, size_t plaintext_size);
 
